@@ -110,6 +110,7 @@ jobs:
     env:
       CARGO_PROFILE_RELEASE_LTO: ${{ inputs.quick && 'thin' || 'true' }}
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ inputs.quick && '4' || '1' }}
+      HAS_ANDROID_KEY: ${{ secrets.ANDROID_KEY_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -185,7 +186,7 @@ jobs:
 
       - name: 收集未签名 APK（fork 无签名 secret 时兜底）
         id: unsigned_collect
-        if: ${{ secrets.ANDROID_KEY_BASE64 == '' }}
+        if: ${{ env.HAS_ANDROID_KEY != 'true' }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
@@ -203,7 +204,7 @@ jobs:
           ls -lh artifacts
 
       - name: 签名 APK
-        if: ${{ secrets.ANDROID_KEY_BASE64 != '' }}
+        if: ${{ env.HAS_ANDROID_KEY == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
